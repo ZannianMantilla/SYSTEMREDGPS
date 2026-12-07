@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+/* ───────── Tokens de marca (colores del logotipo y de la identidad corporativa) ───────── */
+@theme {
+  --color-ink-950: #07090d;
+  --color-ink-900: #0c1014;
+  --color-ink-850: #111823;
+  --color-ink-800: #1d2025;
+  --color-ink-700: #2a2f37;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-fg: #f3f5f8;
+  --color-muted: #a3adbb;
+  --color-signal: #e63020; /* secundario original */
+  --color-signal-600: #c0281b; /* primario original */
+  --color-signal-300: #f08070; /* acento original */
+  --color-navy: #264a98; /* azul del isotipo */
+  --color-route: #5b8cff;
+
+  --font-sans: var(--font-raleway), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --animate-radar: radar 8s linear infinite;
+  --animate-ping-slow: ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-dash: dash 3s linear infinite;
+  --animate-gradient: gradient 6s ease infinite;
+
+  @keyframes radar { to { transform: rotate(360deg); } }
+  @keyframes ping-slow { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+  @keyframes float { 50% { transform: translateY(-12px); } }
+  @keyframes dash { to { stroke-dashoffset: -40; } }
+  @keyframes gradient { 50% { background-position: 100% 50%; } }
+}
+
+/* ───────── Base ───────── */
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-ink-900 text-fg font-sans antialiased;
+    overflow-x: clip; /* los halos decorativos nunca generan scroll horizontal */
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-balance;
+  }
+  p { @apply text-pretty; }
+  ::selection { background: var(--color-signal); color: #fff; }
+  :focus-visible {
+    outline: 2px solid var(--color-signal-300);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  ::-webkit-scrollbar { width: 10px; }
+  ::-webkit-scrollbar-track { background: var(--color-ink-950); }
+  ::-webkit-scrollbar-thumb { background: var(--color-ink-700); border-radius: 10px; border: 2px solid var(--color-ink-950); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-signal-600); }
+}
+
+/* ───────── Componentes ───────── */
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[0.72rem] uppercase tracking-[0.2em] text-signal-300;
+  }
+  .eyebrow::before {
+    content: "";
+    @apply inline-block h-px w-6 bg-signal;
+  }
+
+  /* Botones: brillo al pasar el cursor + elevación */
+  .btn {
+    @apply relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-6 py-3.5
+      font-display text-sm font-semibold tracking-wide whitespace-nowrap
+      transition-[transform,box-shadow,background-color,border-color,color] duration-300 ease-out
+      active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+  }
+  .btn:hover::after { transform: translateX(120%); }
+  .btn-primary {
+    @apply bg-signal text-white shadow-[0_10px_30px_-10px_rgb(230_48_32/0.7)] hover:-translate-y-0.5 hover:bg-[#ef3a29] hover:shadow-[0_16px_40px_-12px_rgb(230_48_32/0.9)];
+  }
+  .btn-ghost {
+    @apply border border-white/15 bg-white/[0.03] text-fg backdrop-blur hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/[0.07];
+  }
+
+  .card {
+    @apply relative rounded-3xl border border-line bg-ink-850/70 backdrop-blur-sm;
+  }
+
+  /* Rejilla tipo mapa para fondos */
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .fade-mask { mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%); }
+
+  .field {
+    @apply w-full rounded-xl border border-white/10 bg-ink-950/60 px-4 py-3 text-fg placeholder:text-muted/60
+      transition-[border-color,box-shadow] duration-200
+      focus:border-signal-300 focus:shadow-[0_0_0_4px_rgb(240_128_112/0.15)] focus:outline-none;
+  }
+  .field[aria-invalid="true"] { @apply border-red-400; }
+}
+
+/* Contorno animado para la tarjeta destacada */
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(130deg, transparent 20%, var(--color-signal), var(--color-route), transparent 80%);
+  background-size: 300% 300%;
+  animation: var(--animate-gradient);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Foco de luz que sigue al cursor (SpotlightCard) */
+.spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(230 48 32 / 0.12), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.spotlight:hover::after { opacity: 1; }
+
+/* ───────── Movimiento reducido ───────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Acordeón nativo (<details>) con apertura animada donde el navegador lo soporta */
+:root { interpolate-size: allow-keywords; }
+details.acc::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.4s ease, content-visibility 0.4s allow-discrete;
+}
+details.acc[open]::details-content { block-size: auto; }
+details.acc summary::-webkit-details-marker { display: none; }
+
+/* ───────── Secciones claras (alternancia claro/oscuro de las webs de plataformas de flotas) ─────────
+   Los colores son variables CSS: redefinirlas aquí cambia tarjetas, textos, bordes y campos sin duplicar componentes. */
+.theme-light {
+  --color-fg: #0e131b;
+  --color-muted: #525d6b;
+  --color-line: rgb(15 23 42 / 0.1);
+  --color-ink-950: #eceff3;
+  --color-ink-900: #f5f6f8;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #e8ebef;
+  --color-ink-700: #d3d8df;
+  --color-signal-300: #c0281b;
+  color-scheme: light;
+  background-color: var(--color-ink-900);
+  color: var(--color-fg);
+}
+.theme-light .card { box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -16px rgb(15 23 42 / 0.18); }
+.theme-light .btn-ghost { border-color: rgb(15 23 42 / 0.16); background: #fff; color: var(--color-fg); }
+.theme-light .btn-ghost:hover { border-color: rgb(15 23 42 / 0.35); background: #fff; }
+.theme-light .grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+}
+.theme-light ::selection { color: #fff; }
+
+/* Bloque de sección con espaciado vertical uniforme */
+.section { padding-block: clamp(4.5rem, 9vw, 7.5rem); }
+
+/* Altura del encabezado fijo: barra de utilidades (escritorio) + barra principal */
+.pt-header { padding-top: 72px; }
+@media (min-width: 1024px) {
+  .pt-header { padding-top: 108px; }
+  html { scroll-padding-top: 7rem; }
+}
+/* Mensajes de estado legibles sobre fondo claro */
+.theme-light .text-red-300 { color: #b42318; }
+.theme-light .text-red-200 { color: #912018; }
+.theme-light .text-emerald-300 { color: #067647; }
+.theme-light .text-emerald-400 { color: #079455; }
